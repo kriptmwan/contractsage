@@ -33,7 +33,8 @@ mockups, no slides of code.
   the team can track."
 
 ### 1:50–2:40 — Rovo MCP tools (the bonus)
-- **On screen:** Rovo Studio custom agent "ContractSage Auditor".
+- **On screen:** the "ContractSage Auditor" agent that ships with
+  the app (Rovo Chat on the demo site — no Studio setup needed).
   Ask it to audit a pasted contract, then "explain CS-REENT-001".
   Show the agent calling the tools and relaying the answers.
 - **Say:** "The same engine is exposed as MCP tools. A Rovo agent
@@ -59,7 +60,8 @@ mockups, no slides of code.
 - [ ] App deployed + installed on the demo site; DemoVault audits
       2 High + 1 Medium; clean vault 0 findings (verify before
       recording — do not record a failing demo).
-- [ ] Rovo agent published with the three tools attached.
+- [ ] Rovo agent ships with the app (manifest `rovo:agent`,
+      provenance proven 10 Dec 2026) with the three tools attached.
 - [ ] Browser zoom 100%, notifications silenced, no personal data
       visible (no API keys, no other accounts).
 - [ ] Export <5 min, upload as **public** YouTube video, link it in
