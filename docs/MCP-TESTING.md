@@ -9,8 +9,16 @@ findings.
 
 1. `forge register` (real app id in `manifest.yml`), `forge deploy`,
    `forge install` on `https://contractsage-dev.atlassian.net` (Jira).
-2. Rovo activated on that site (Atlassian Administration → Rovo).
-   Without Rovo, the tools exist but no Rovo Studio agent can call them.
+2. **Rovo activated — NOT possible on the free Cloud Developer Bundle
+   site** (see `docs/SETUP.md` §5). Rovo is not included on Free
+   plans; Atlassian's confirmed answer is to use a **Forge demo site**
+   instead: `forge site provision`, `forge deploy`,
+   `forge install --demo-site` (enterprise editions incl. Rovo,
+   90 days, one per developer). Without Rovo on the site, the tools
+   exist but no Rovo Studio agent can call them. The MCP gateway
+   (`mcp.atlassian.com/forge/<app-id>`) answers 401 `invalid_token`
+   to unauthenticated calls — expected, and generic (a bogus UUID
+   gets the same), so it does not prove the tools are callable.
 
 ## Test 1 — Rovo Studio custom agent
 

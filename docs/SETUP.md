@@ -55,6 +55,38 @@ https://contractsage-dev.atlassian.net (Jira; install
 Up-to-date). Developer console:
 https://developer.atlassian.com/console/myapps/2f70e611-74b8-487d-ac5b-b115eeac44a9/overview
 
+**Browser verification 9 Dec 20:28 WIB — FAILED on core flows:**
+panel "ContractSage Audit DEV" showed only skeleton bars on KAN-1
+and the project page (no textarea, no Run Audit, no findings, no
+error) after reloads + minutes of waiting; Rovo not active on the
+site (see §5). Project "ContractSage Test" (KAN) + issue KAN-1
+"Test audit" were created by the browser task for this check.
+
+**Diagnosis (VM, 9 Dec 20:33 WIB):**
+- Install Up-to-date (v2), `forge lint` 0 errors, `npm test` 44/44,
+  `forge logs` (incl. `-s 2d`, grouped) EMPTY — the resolver was never
+  invoked, i.e. the frontend never mounted / never called the backend.
+- The frontend bundle builds correctly: fresh `forge build --inspect`
+  produces main.js (234 KB) containing the full app code (DemoVault,
+  "ContractSage Audit", "Load DemoVault"); manifest `resources` correct;
+  all UI Kit components used exist at runtime in @forge/react 11.17.0.
+  No code defect found in the panel, resolver, or bundle.
+- Most likely cause: **deployment propagation lag.** The first-ever
+  deploy (v2.0.0) finished 20:13 WIB and the browser test ran 20:18–
+  20:28 WIB — 5 minutes later — before the dev-environment assets had
+  propagated. Contributing factor: the browser session itself was slow
+  (an Atlassian admin sub-page also stalled on a spinner).
+- Fix applied: **redeployed v2.1.0 to the development environment
+  9 Dec 20:33 WIB** (`forge deploy -e development` ✔, install still
+  Up-to-date, lint 0 errors, tests 44/44). No code change was needed.
+- **Re-check rules for the browser:** wait at least 10–15 minutes
+  after the 20:33 WIB deploy before opening the panel; hard-reload
+  the issue page; if the skeleton persists, open the browser DevTools
+  console on the issue page and record any error verbatim (that is the
+  one signal the VM cannot see). If it still fails after a fresh deploy
+  + wait + console check, the next step is `forge tunnel` + live
+  browser debugging, not another blind redeploy.
+
 **Still pending — needs a browser (cannot be done from the VM):**
 1. Open a Jira issue on contractsage-dev.atlassian.net and confirm
    the ContractSage panel renders, Audit runs on DemoVault, and
@@ -70,12 +102,58 @@ https://developer.atlassian.com/console/myapps/2f70e611-74b8-487d-ac5b-b115eeac4
 
 ## 5. Rovo activation (for the MCP bonus)
 
-The `rovo:mcp` tools are usable in Rovo Studio only if Rovo is
-activated on the site. If the developer site does not have Rovo,
-enable it from the site admin (Atlassian Administration) or use a
-site where Rovo is available. External (third-party) MCP clients
-additionally need a site/org admin to enable exposure per
-installation (Apps → Sites → your site → Connected apps).
+**Verdict (researched 9 Dec 2026): Rovo is NOT included on the free
+Cloud Developer Bundle site.** Atlassian's own docs: Rovo is
+automatically turned on for Standard, Premium and Enterprise plans
+only; Free plans get no Rovo and no Rovo credit allowance. Atlassian
+confirmed in the Developer Community, for exactly this Codegeist
+situation: "The Cloud developer site does not include Rovo. We
+recommend using a demo site instead." There is no toggle, Beta
+switch or admin setting on the bundle site that turns Rovo on —
+the browser check 9 Dec 20:28 WIB confirmed it: no Rovo in the app
+switcher, /rovo and /rovo/studio are dead links, admin shows
+0 agents / 0 credits, and Studio's site selector shows "No options".
+
+**The documented free route — Forge demo site (no payment):**
+```
+forge site provision     # once; creates one demo site per developer,
+                         # enterprise editions of Jira + Confluence +
+                         # Jira Service Management + Rovo, active 90 days
+forge deploy             # (already done for the dev env)
+forge install --demo-site   # cannot combine with --site; add
+                         # --product jira -e development if needed
+```
+Then in Rovo Chat: agent selector → Browse Agents → find the agent
+→ Enable. (If `forge site provision` prints "Status: FAILED", run it
+again — the site is usually created anyway and the second run shows
+its URL.) The demo site covers the whole Codegeist window (90 days).
+
+**Routes NOT recommended / blocked:**
+- Paid-plan trial (Standard 14 days / Premium 30 days): the org admin
+  must use a **verified business domain** — Atlassian states Rovo
+  cannot be enabled on sites whose org is registered with a generic
+  domain such as **gmail.com**. Our org admin is kriptmwan@gmail.com,
+  so a trial will very likely fail at that check. Needs a user
+  decision anyway (trial = time-boxed, and pay-as-you-go billing for
+  Rovo credits above allowance has applied since 3 Dec 2026).
+- Codegeist 2024 FAQ mentioned a free 30-day Rovo trial via
+  admin.atlassian.com → Products → Add Products → Rovo (no card).
+  That is 2024 information and does not override the gmail.com
+  domain restriction above.
+- Open Source licence (100% off Standard for OSI-approved projects):
+  ContractSage is MIT on GitHub, so it might qualify, but it is an
+  application process with uncertain timing — not a same-day fix.
+
+**What is verified without Rovo:** the `rovo:mcp` tools exist in the
+deployed manifest and the app deploys cleanly. The MCP gateway at
+`mcp.atlassian.com/forge/<app-id>` answers 401 `invalid_token` to
+unauthenticated calls (expected — it demands OAuth Bearer). That 401
+is generic (a bogus UUID gets the same), so it does NOT prove the
+three tools are callable; a real tool call needs an OAuth-authenticated
+MCP client (browser consent flow) or Rovo on a demo site. Third-party
+MCP clients additionally need a site/org admin to enable exposure per
+installation (Apps → Sites → your site → Connected apps) — see
+`docs/MCP-TESTING.md` Test 2.
 
 ## 6. What is NOT needed
 

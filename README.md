@@ -103,18 +103,27 @@ node dist/scripts/demo-audit.js   # demo audit of DemoVault (after npm test)
       via `makeResolver` + plain-function MCP handlers), UI Kit 2
       panel, 22 resolver tests; **44/44 tests green**. App
       registered (`ari:cloud:ecosystem::app/2f70e611-74b8-487d-ac5b-b115eeac44a9`),
-      **`forge deploy` ✔** (development env, v2.0.0),
+      **`forge deploy` ✔** (development env, v2.0.0, then **v2.1.0
+      redeployed 9 Dec 20:33 WIB** after the browser check),
       **`forge install` ✔** on
       https://contractsage-dev.atlassian.net (Jira, install
       0239bf86-e4ec-4563-85bc-04131ac399be, Up-to-date).
-      Panel rendering in a live Jira issue: **not yet verified —
-      needs a browser** (see `docs/SETUP.md` §4).
+      Panel rendering in a live Jira issue: **browser check 9 Dec
+      20:28 WIB FAILED (skeleton only, no UI) — diagnosis: no code
+      defect; most likely first-deploy propagation lag (deploy
+      20:13 WIB, test 20:18 WIB) + slow browser session; v2.1.0
+      redeployed, re-check pending (see `docs/SETUP.md` §4).**
 - [x] **Fase 3 — `rovo:mcp` module:** 3 actions
       (`audit-contract`, `list-findings`, `explain-finding`) in the
       manifest, handlers in `src/resolvers/mcp.ts`, test doc in
       `docs/MCP-TESTING.md`. Tools appearing in Rovo Studio:
-      **not yet verified — needs a browser + Rovo on the site**
-      (see `docs/SETUP.md` §5).
+      **BLOCKED — Rovo is not included on the free Cloud Developer
+      Bundle site (Atlassian-confirmed); the free route is a Forge
+      demo site (`forge site provision` + `forge install --demo-site`,
+      enterprise editions incl. Rovo, 90 days). MCP gateway answers
+      401 to unauthenticated calls as expected, but that is generic
+      and does not prove the tools are callable. See `docs/SETUP.md`
+      §5.**
 - [x] **Fase 4 — Polish + submission pack:** public repo
       https://github.com/kriptmwan/contractsage (MIT, topics set),
       demo video script (`docs/demo-video-script.md`, <5 min).
