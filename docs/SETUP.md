@@ -152,11 +152,24 @@ site (see §5). Project "ContractSage Test" (KAN) + issue KAN-1
    "ContractSage Auditor" agent in Rovo Studio — because the
    manifest shipped tools only. **Fixed by the `rovo:agent` module
    (v2.4.0, see §5): the agent now ships with the app.**
-3. **Installation link for judges:** generate it in the developer
+3. **Installation link for judges:** ~~generate it in the developer
    console (production environment recommended — the current
    install is the *development* env on the test site; judges need
    their own install link). Do this before the 23 Dec 2026
-   submission deadline.
+   submission deadline.~~
+   **DONE 10 Dec 2026 ~06:57 WIB:** production deploy
+   (`forge deploy -e production` ✔, version 2.0.0, deployed
+   9 Dec 23:49 UTC; working tree clean at commit ae2d659, so
+   production code is identical to verified dev v2.4.0) +
+   distribution "Sharing with anyone" enabled in the developer
+   console (Company "Muhammad Wani", support kriptmwan@gmail.com,
+   privacy https://github.com/kriptmwan/contractsage/blob/main/PRIVACY.md,
+   terms https://github.com/kriptmwan/contractsage/blob/main/TERMS.md,
+   personal data "No"; confirmation "Distribution controls
+   updated"). Judge installation link (production 2.0.0, Jira):
+   https://developer.atlassian.com/console/install/2f70e611-74b8-487d-ac5b-b115eeac44a9?signature=AYABeAFkZGV2ZWxvcGVyLmF0bGFzc2lhbi5jb20uYXV0aC5hdGxhc3NpYW4ubmV0fDI2MzA0NzYyNi1jMTg4LTRlOWEtODNlZC1lOGQ0NzdlZDExMTR8MTE3NTA2MzUzOA%3D%3D&uuid=8e09c9c9-1f76-4c34-8efb-dbfbcb47e3f0&xdm_e=https%3A%2F%2Fdeveloper.atlassian.com&xdm_c=channel-install-2f70e611-74b8-487d-ac5b-b115eeac44a9&xdm_p=1&app_key=ari%3Acloud%3Aecosystem%3A%3Aapp%2F2f70e611-74b8-487d-ac5b-b115eeac44a9
+   Nothing installed on any site via this link; nothing submitted
+   to the Marketplace.
 
 ## 5. Rovo activation (for the MCP bonus)
 
@@ -211,6 +224,11 @@ the development environment; both installs Up-to-date (bundle site
 0239bf86… + demo site 7b1315c7…). The `app.rovo` lint warning is
 unchanged (same single warning as before; metadata only becomes
 mandatory 5 Jan 2027 and CLI 16.1.0 rejects adding it now).
+**Provenance PROVEN 10 Dec 2026 06:34–06:42 WIB:** hand-built
+Studio agent deleted, manifest-shipped agent (profile
+0b8f9cb5…) remained and passed the DemoVault audit (:21/:26/:31).
+**Production deployed 10 Dec 2026 ~06:49 WIB** (version 2.0.0)
++ judge installation link generated — see §4 item 3.
 
 **"Expose tools" toggle — what it does and does not gate:** the
 toggle ("Expose tools to MCP-compatible apps", Administration →
@@ -221,10 +239,20 @@ Rovo agent appear: the `rovo:agent` module's `actions` reference
 the `action` modules directly, and the agent is defined in the
 manifest, so per the official Rovo Agent docs it ships with the
 app. Whether the shipped agent appears in Rovo Chat without that
-toggle is expected per the docs and is **to be confirmed by browser
-verification on the demo site** (Rovo Chat → agent selector → the
-"ContractSage Auditor" agent should be listed without creating
-anything in Rovo Studio).
+toggle is expected per the docs and is **CONFIRMED by the
+provenance test 10 Dec 2026 06:34–06:42 WIB (device browser):**
+the hand-built Studio agent ("Rovo Agent by Kript31 mwan",
+Live v1, profile 4cb10149-11cd-493e-81af-a636e21327eb) was
+DELETED and confirmed gone; after 90 seconds a DIFFERENT
+"ContractSage Auditor" remained — profile
+0b8f9cb5-c9e8-4abd-aa4c-5f70082909ea, "Rovo Agent by
+ContractSage", tools without the "(development)" suffix,
+"Forge agents built with code" markers — i.e. the
+manifest-shipped agent, proven to survive on its own. A quick
+DemoVault audit with it returned exactly 3 findings (2 High +
+1 Medium) at the canonical lines :21/:26/:31. Caveat: this does
+not prove a fresh site with the toggle off shows the agent —
+the demo site's toggle was already Enabled.
 
 **Line numbers — panel vs Rovo (cause found, no engine fix
 needed):** the panel audit reported DemoVault lines :21 / :26 /
@@ -298,11 +326,13 @@ installation (Apps → Sites → your site → Connected apps) — see
       **`rovo:agent` module shipped in v2.4.0 (9 Dec 2026):**
       "ContractSage Auditor" ships with the app (prompt
       `src/agent/prompt.md`, all three actions attached) — no
-      hand-built agent needed. Browser verification of the shipped
-      agent pending: Rovo Chat on the demo site → agent selector →
-      "ContractSage Auditor" should be listed, then audit DemoVault
-      with all three tools.
+      hand-built agent needed. **Provenance PROVEN 10 Dec 2026
+      06:34–06:42 WIB** (hand-built agent deleted; manifest agent
+      profile 0b8f9cb5… remained, DemoVault audit :21/:26/:31).
+      **Production 2.0.0 deployed 10 Dec 2026 ~06:49 WIB.**
 - [x] Fase 4: README updated, public repo
       https://github.com/kriptmwan/contractsage (MIT), video script
-      written. Remaining: installation link for judges (developer
-      console, production env) + demo video recording.
+      written. **Installation link for judges DONE 10 Dec 2026
+      ~06:57 WIB** (production 2.0.0, "Sharing with anyone",
+      link in §4 item 3). Remaining: demo video recording +
+      Devpost registration/submission before 23 Dec 2026 03:00 WIB.
