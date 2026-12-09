@@ -10,3 +10,4 @@ dist/
 src/**/*.js
 tests/**/*.js
 scripts/**/*.js
+.forge_app_inspect_stats.json
