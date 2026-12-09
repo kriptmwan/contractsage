@@ -59,31 +59,69 @@ tests/                  # node:test suites (node --test)
   fixtures/             # vulnerable + clean contract per detector,
                         #   DemoVault (3 findings) + DemoVaultClean (0)
 scripts/demo-audit.ts   # demo: audit DemoVault, print the report
+scripts/fix-imports.mjs  # build step: adds .js to extensionless imports
+                        #   in dist/ (Forge bundler wants extensionless,
+                        #   Node needs explicit .js) — see tsconfig notes
 docs/SETUP.md           # what the user must provide (Atlassian account)
+docs/MCP-TESTING.md     # how to test the rovo:mcp tools (Rovo Studio)
+docs/demo-video-script.md  # <5 min demo video script + shot list
 ```
 
 ## Run the tests
 
 ```sh
-npm test            # node --test tests/*.test.ts
+npm test            # compile (tsc emit to dist/) → fix imports →
+                    #   node --test dist/tests/*.test.js (44/44)
 npx tsc --noEmit    # strict type-check
-node scripts/demo-audit.ts   # demo audit of DemoVault
+node dist/scripts/demo-audit.js   # demo audit of DemoVault (after npm test)
 ```
+
+> **Import style (read before changing imports):** relative imports in
+> `src/`, `tests/` and `scripts/` are **extensionless** (`./finding`,
+> not `./finding.js` and not `./finding.ts`). The Forge bundler
+> (webpack) only resolves extensionless imports — it has no
+> `extensionAlias`, so `.js` does not resolve to `.ts`, and
+> `.ts` imports need `allowImportingTsExtensions` + `noEmit`,
+> which makes the bundler fail with "emitted no output".
+> `tsconfig.json` therefore uses `module: esnext` +
+> `moduleResolution: bundler` (no `noEmit`, no
+> `allowImportingTsExtensions`), and `npm test` compiles to `dist/`
+> then runs `scripts/fix-imports.mjs`, which adds explicit `.js`
+> extensions to the emitted files so Node can run them.
+> Do not reintroduce `.js`/`.ts` import extensions.
 
 ## Status (9 Dec 2026)
 
 - [x] **Fase 0 — Setup:** Forge CLI 16.1.0, Node 24.22.1, app
-      scaffolded manually (`forge create` needs an Atlassian login;
-      see `docs/SETUP.md`). Manifest drafted from live Atlassian docs.
+      scaffolded manually. Manifest drafted from live Atlassian docs.
 - [x] **Fase 1 — Engine port:** 10 detectors + parser ported from
       the Arbiter design spec; 22 fixtures; **22/22 tests green**
       (detector pairs, DemoVault 2 High + 1 Medium with stable IDs,
       DemoVaultClean 0 findings, scanner, reports, SHA-256 vectors);
       `tsc --noEmit` clean.
-- [ ] **Fase 2 — Forge shell + Jira panel** (blocked on user login).
-- [ ] **Fase 3 — `rovo:mcp` module** (blocked on user login + Rovo).
-- [ ] **Fase 4 — Polish + submission pack** (README, public repo,
-      installation link, demo video script <5 min).
+- [x] **Fase 2 — Forge shell + Jira panel:** resolvers (UI dispatcher
+      via `makeResolver` + plain-function MCP handlers), UI Kit 2
+      panel, 22 resolver tests; **44/44 tests green**. App
+      registered (`ari:cloud:ecosystem::app/2f70e611-74b8-487d-ac5b-b115eeac44a9`),
+      **`forge deploy` ✔** (development env, v2.0.0),
+      **`forge install` ✔** on
+      https://contractsage-dev.atlassian.net (Jira, install
+      0239bf86-e4ec-4563-85bc-04131ac399be, Up-to-date).
+      Panel rendering in a live Jira issue: **not yet verified —
+      needs a browser** (see `docs/SETUP.md` §4).
+- [x] **Fase 3 — `rovo:mcp` module:** 3 actions
+      (`audit-contract`, `list-findings`, `explain-finding`) in the
+      manifest, handlers in `src/resolvers/mcp.ts`, test doc in
+      `docs/MCP-TESTING.md`. Tools appearing in Rovo Studio:
+      **not yet verified — needs a browser + Rovo on the site**
+      (see `docs/SETUP.md` §5).
+- [x] **Fase 4 — Polish + submission pack:** public repo
+      https://github.com/kriptmwan/contractsage (MIT, topics set),
+      demo video script (`docs/demo-video-script.md`, <5 min).
+      Remaining: **installation link for judges** (generate from the
+      developer console — production env recommended; the dev-env
+      install on the test site is not a judge link) and the
+      **demo video recording** (script ready).
 
 ## Origin
 

@@ -45,6 +45,29 @@ Then: open a Jira issue → the ContractSage panel renders → audit a
 contract → verify findings + "Create Jira issue" works → verify the
 `rovo:mcp` tools appear in Rovo Studio.
 
+**Done 9 Dec 2026 (all verified from the VM):** login as Kript31 mwan
+(kriptmwan@gmail.com); developer space `contractsage`
+(ca030be1-622d-449d-ba16-069adf890c6f); `forge register` →
+app `ari:cloud:ecosystem::app/2f70e611-74b8-487d-ac5b-b115eeac44a9`;
+`forge deploy` ✔ (development, v2.0.0); `forge install` ✔ on
+https://contractsage-dev.atlassian.net (Jira; install
+0239bf86-e4ec-4563-85bc-04131ac399be; `forge install list`:
+Up-to-date). Developer console:
+https://developer.atlassian.com/console/myapps/2f70e611-74b8-487d-ac5b-b115eeac44a9/overview
+
+**Still pending — needs a browser (cannot be done from the VM):**
+1. Open a Jira issue on contractsage-dev.atlassian.net and confirm
+   the ContractSage panel renders, Audit runs on DemoVault, and
+   "Create Jira issue" creates an issue with the finding evidence.
+2. Open Rovo Studio on the site and confirm the three
+   `rovo:mcp` tools (`audit_contract`, `list_findings`,
+   `explain_finding`) appear and run.
+3. **Installation link for judges:** generate it in the developer
+   console (production environment recommended — the current
+   install is the *development* env on the test site; judges need
+   their own install link). Do this before the 23 Dec 2026
+   submission deadline.
+
 ## 5. Rovo activation (for the MCP bonus)
 
 The `rovo:mcp` tools are usable in Rovo Studio only if Rovo is
@@ -66,8 +89,15 @@ installation (Apps → Sites → your site → Connected apps).
 ## Status
 
 - [x] Fase 0: Forge CLI 16.1.0 installed, Node 24.22.1, app scaffolded
-      manually (`forge create` needs login), manifest drafted from live docs.
+      manually, manifest drafted from live docs.
 - [x] Fase 1: TypeScript engine ported + 22 tests green (see README).
-- [ ] Fase 2: Jira panel + resolvers (needs login to deploy/install).
-- [ ] Fase 3: `rovo:mcp` tools (needs login + Rovo on the site).
-- [ ] Fase 4: README + repo + video script + submission pack.
+- [x] Fase 2: Jira panel + resolvers — **deployed + installed**
+      (9 Dec 2026, see §4). Panel rendering in live Jira: pending
+      browser verification.
+- [x] Fase 3: `rovo:mcp` tools — code + manifest done, deployed.
+      Rovo Studio visibility: pending browser verification + Rovo
+      activation on the site.
+- [x] Fase 4: README updated, public repo
+      https://github.com/kriptmwan/contractsage (MIT), video script
+      written. Remaining: installation link for judges (developer
+      console, production env) + demo video recording.
