@@ -11,7 +11,7 @@
  * All audit logic runs in the resolver (src/resolvers/index.ts); this
  * file only renders state and calls it via `invoke` from @forge/bridge.
  */
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import ForgeReconciler, {
   Badge,
   Box,

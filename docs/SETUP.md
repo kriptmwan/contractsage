@@ -79,13 +79,47 @@ site (see §5). Project "ContractSage Test" (KAN) + issue KAN-1
 - Fix applied: **redeployed v2.1.0 to the development environment
   9 Dec 20:33 WIB** (`forge deploy -e development` ✔, install still
   Up-to-date, lint 0 errors, tests 44/44). No code change was needed.
-- **Re-check rules for the browser:** wait at least 10–15 minutes
-  after the 20:33 WIB deploy before opening the panel; hard-reload
-  the issue page; if the skeleton persists, open the browser DevTools
-  console on the issue page and record any error verbatim (that is the
-  one signal the VM cannot see). If it still fails after a fresh deploy
-  + wait + console check, the next step is `forge tunnel` + live
-  browser debugging, not another blind redeploy.
+- **Re-check 9 Dec 20:48–20:54 WIB — FAILED identically, so the
+  propagation-lag theory is DISPROVEN.** After the v2.1.0 redeploy +
+  a hard reload at 20:48 WIB (15 min after deploy), the KAN-1 panel
+  still showed only skeleton bars — no heading, no project-key field,
+  no textarea, no buttons. Audit + "Create Jira issue" still untested.
+- **Real root cause found from the user's DevTools console
+  (9 Dec 20:58 WIB):** `index.jsx:405 Uncaught ReferenceError:
+  React is not defined`. Line 405 is the last line of
+  `src/frontend/index.jsx`: `ForgeReconciler.render(<App />);`.
+  The file imported only named hooks (`import { useEffect, useState }
+  from "react"`) and never imported the `React` namespace — but
+  Forge's webpack compiles `.jsx` with
+  `@babel/plugin-transform-react-jsx` using pragma
+  `React.createElement` (classic JSX runtime; verified in
+  `@forge/bundler/out/config/nativeui.js`), so the very first JSX
+  evaluation threw and the frontend died before mounting. That also
+  explains the empty `forge logs`: the resolver was never invoked.
+  `tsc` stayed clean because tsconfig uses `jsx: react-jsx`
+  (automatic runtime) — but tsc does not build the frontend bundle;
+  Forge's webpack does. All other console output was noise (user's
+  wallet extensions, Jira-internal 404s, Jira deprecations).
+- **Fix (9 Dec ~21:00 WIB):** `import React, { useEffect, useState }
+  from "react";` in `src/frontend/index.jsx` — the exact pattern in
+  Atlassian's own UI Kit 2 templates/docs (Forge Quest, UI Kit
+  overview: `import React, { useEffect } from 'react'`). Verified:
+  `npm test` 44/44, `tsc --noEmit` clean, `forge lint` 0 errors;
+  rebuilt bundle (main.js 233,901 bytes) includes the React module;
+  a direct Babel transform with Forge's own plugin config confirms
+  the output is `React.createElement(App, null)` with `React` now
+  bound to the bundled React import. **Deployed v2.3.0 to the
+  development environment** (`forge deploy -e development` ✔); both
+  installs Up-to-date (bundle site 0239bf86… + demo site 7b1315c7…).
+- **Re-check rules for the browser:** open the KAN-1 issue page
+  (no waiting needed — this is a code fix, not propagation); the
+  panel must now render heading + "Jira project key" (KAN) +
+  textarea + Audit / Load DemoVault / Clear buttons. Click Load
+  DemoVault → Audit → expect 3 findings (2 High + 1 Medium:
+  CS-REENT-001, CS-UNPROT-001, CS-UCHECK-001); Details → Create Jira
+  issue → new issue in KAN. If the skeleton persists, capture the
+  DevTools console errors verbatim again — `forge tunnel` + live
+  browser debugging is the next step, not another blind redeploy.
 
 **Still pending — needs a browser (cannot be done from the VM):**
 1. Open a Jira issue on contractsage-dev.atlassian.net and confirm

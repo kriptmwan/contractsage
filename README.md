@@ -108,11 +108,17 @@ node dist/scripts/demo-audit.js   # demo audit of DemoVault (after npm test)
       **`forge install` ✔** on
       https://contractsage-dev.atlassian.net (Jira, install
       0239bf86-e4ec-4563-85bc-04131ac399be, Up-to-date).
-      Panel rendering in a live Jira issue: **browser check 9 Dec
-      20:28 WIB FAILED (skeleton only, no UI) — diagnosis: no code
-      defect; most likely first-deploy propagation lag (deploy
-      20:13 WIB, test 20:18 WIB) + slow browser session; v2.1.0
-      redeployed, re-check pending (see `docs/SETUP.md` §4).**
+      Panel rendering in a live Jira issue: **browser checks 9 Dec
+      20:28 + 20:48 WIB FAILED (skeleton only, no UI) — root cause
+      found in the user's DevTools console: `index.jsx:405
+      Uncaught ReferenceError: React is not defined` — the frontend
+      imported only named hooks, never the `React` namespace, while
+      Forge's webpack compiles JSX to `React.createElement`
+      (classic runtime). Fixed with `import React, { useEffect,
+      useState } from "react"` (Atlassian's own template pattern);
+      **v2.3.0 deployed to development env**, tests 44/44, lint
+      0 errors; browser re-check pending (see `docs/SETUP.md`
+      §4).**
 - [x] **Fase 3 — `rovo:mcp` module:** 3 actions
       (`audit-contract`, `list-findings`, `explain-finding`) in the
       manifest, handlers in `src/resolvers/mcp.ts`, test doc in
