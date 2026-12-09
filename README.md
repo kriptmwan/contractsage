@@ -116,14 +116,16 @@ node dist/scripts/demo-audit.js   # demo audit of DemoVault (after npm test)
 - [x] **Fase 3 — `rovo:mcp` module:** 3 actions
       (`audit-contract`, `list-findings`, `explain-finding`) in the
       manifest, handlers in `src/resolvers/mcp.ts`, test doc in
-      `docs/MCP-TESTING.md`. Tools appearing in Rovo Studio:
-      **BLOCKED — Rovo is not included on the free Cloud Developer
-      Bundle site (Atlassian-confirmed); the free route is a Forge
-      demo site (`forge site provision` + `forge install --demo-site`,
-      enterprise editions incl. Rovo, 90 days). MCP gateway answers
-      401 to unauthenticated calls as expected, but that is generic
-      and does not prove the tools are callable. See `docs/SETUP.md`
-      §5.**
+      `docs/MCP-TESTING.md`. Rovo is not included on the free Cloud
+      Developer Bundle site (Atlassian-confirmed), so a **Forge
+      demo site was provisioned 9 Dec 2026 (user-approved):
+      https://one-atlas-kuiw.atlassian.net (active, expires
+      2027-03-09), app installed (7b1315c7-69ff-4871-ac8b-aa73d49ba483,
+      Up-to-date)**. Tools appearing in Rovo Chat: pending browser
+      verification on the demo site (agent selector → Browse Agents
+      → Enable). MCP gateway answers 401 to unauthenticated calls
+      as expected, but that is generic and does not prove the tools
+      are callable. See `docs/SETUP.md` §5.
 - [x] **Fase 4 — Polish + submission pack:** public repo
       https://github.com/kriptmwan/contractsage (MIT, topics set),
       demo video script (`docs/demo-video-script.md`, <5 min).

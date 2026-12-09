@@ -91,9 +91,13 @@ site (see §5). Project "ContractSage Test" (KAN) + issue KAN-1
 1. Open a Jira issue on contractsage-dev.atlassian.net and confirm
    the ContractSage panel renders, Audit runs on DemoVault, and
    "Create Jira issue" creates an issue with the finding evidence.
-2. Open Rovo Studio on the site and confirm the three
+2. Open Rovo Chat on the **demo site**
+   https://one-atlas-kuiw.atlassian.net (NOT the bundle site —
+   Rovo is proven absent there) and confirm the three
    `rovo:mcp` tools (`audit_contract`, `list_findings`,
-   `explain_finding`) appear and run.
+   `explain_finding`) appear and run: agent selector →
+   Browse Agents → find the agent → Enable, then ask it to
+   audit the DemoVault contract.
 3. **Installation link for judges:** generate it in the developer
    console (production environment recommended — the current
    install is the *development* env on the test site; judges need
@@ -127,6 +131,21 @@ Then in Rovo Chat: agent selector → Browse Agents → find the agent
 → Enable. (If `forge site provision` prints "Status: FAILED", run it
 again — the site is usually created anyway and the second run shows
 its URL.) The demo site covers the whole Codegeist window (90 days).
+
+**Done 9 Dec 2026 (user approved "Gas, provision demo site Forge",
+verified from the VM):** demo site provisioned —
+https://one-atlas-kuiw.atlassian.net (site name `one-atlas-kuiw`,
+status active, expires 2027-03-09, enterprise editions incl. Rovo).
+The first `forge site provision` watch timed out ("Provisioning
+timed out. You can close this window — the job will continue in the
+background."); the second run reported "You already have a demo site"
+with the URL above — only ONE demo site exists, nothing was
+provisioned twice. `forge deploy` ✔ (development, v2.2.0) +
+`forge install --demo-site --environment development --product jira`
+✔ (install 7b1315c7-69ff-4871-ac8b-aa73d49ba483, `forge install list`:
+Up-to-date). The bundle-site install on
+contractsage-dev.atlassian.net (0239bf86…) was NOT changed. No
+payment or card was requested at any point.
 
 **Routes NOT recommended / blocked:**
 - Paid-plan trial (Standard 14 days / Premium 30 days): the org admin
@@ -173,8 +192,11 @@ installation (Apps → Sites → your site → Connected apps) — see
       (9 Dec 2026, see §4). Panel rendering in live Jira: pending
       browser verification.
 - [x] Fase 3: `rovo:mcp` tools — code + manifest done, deployed.
-      Rovo Studio visibility: pending browser verification + Rovo
-      activation on the site.
+      Demo site provisioned + app installed 9 Dec 2026
+      (https://one-atlas-kuiw.atlassian.net, install
+      7b1315c7-69ff-4871-ac8b-aa73d49ba483, Up-to-date). Rovo
+      visibility: pending browser verification on the demo site
+      (Rovo Chat → Browse Agents → Enable).
 - [x] Fase 4: README updated, public repo
       https://github.com/kriptmwan/contractsage (MIT), video script
       written. Remaining: installation link for judges (developer
