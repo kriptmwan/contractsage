@@ -47,6 +47,46 @@ modules:
         - audit-contract
         - list-findings
         - explain-finding
+  rovo:agent:
+    # Shipped agent (verified against the official Rovo Agent manifest
+    # reference, developer.atlassian.com — Forge CLI 16.1.0):
+    # key/name/description/prompt/conversationStarters/actions.
+    # `prompt` is a resource file (needs CLI >= 10.6.0): the resource
+    # path is a directory and the reference appends the file inside
+    # it, i.e. src/agent/prompt.md. `actions` are the `action` module
+    # keys below — the agent can invoke nothing else. Name limit is
+    # 30 chars ("ContractSage Auditor" = 20).
+    #
+    # Why this exists: the 9 Dec 2026 Rovo verification had to create
+    # the "ContractSage Auditor" agent by hand in Rovo Studio (plus
+    # enable "Expose tools to MCP-compatible apps" in Administration),
+    # because the manifest shipped tools only. With this module the
+    # agent ships WITH the app and should appear in Rovo Chat's agent
+    # list right after install — no hand-built agent needed. The
+    # "Expose tools" toggle is a SEPARATE concern: it gates the remote
+    # MCP gateway (mcp.atlassian.com) for third-party MCP clients,
+    # not first-party Rovo agents — see docs/MCP-TESTING.md Test 2.
+    # Whether the shipped agent appears without that toggle is
+    # expected per the docs and is to be confirmed by browser
+    # verification on the demo site.
+    - key: contractsage-auditor
+      name: "ContractSage Auditor"
+      description: >
+        Audits Solidity smart contracts with deterministic detectors —
+        findings with severity, file, line and evidence, explained in
+        plain language.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Audit this Solidity contract
+        - List the findings of the last audit
+        - Explain a finding in plain language
+      actions:
+        - audit-contract
+        - list-findings
+        - explain-finding
+      followUpPrompt: >
+        Suggest a relevant follow-up question about the audit, such as
+        explaining a specific finding or listing findings by severity.
   action:
     - key: audit-contract
       name: Audit a Solidity contract
@@ -112,6 +152,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src/agent
 permissions:
   scopes:
     - read:jira-work

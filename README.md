@@ -26,9 +26,10 @@ from nothing. Every finding is labelled with its source:
   with severity badges → **Create Jira issue** per finding
   (severity → priority), with the evidence in the description.
 - **Rovo MCP tools** (`rovo:mcp` module): `audit_contract`,
-  `list_findings`, `explain_finding` — usable from Rovo Studio
-  custom agents and third-party MCP clients at
-  `mcp.atlassian.com/forge/<app-id>`.
+  `list_findings`, `explain_finding` — usable from the shipped
+  **"ContractSage Auditor" agent** (`rovo:agent` module, prompt in
+  `src/agent/prompt.md`) in Rovo Chat, and from third-party MCP
+  clients at `mcp.atlassian.com/forge/<app-id>`.
 - **Deterministic engine** (10 detectors, TypeScript, zero
   dependencies, runs fully inside the Forge `nodejs24.x` runtime —
   no external server, no API key required):
@@ -42,8 +43,9 @@ from nothing. Every finding is labelled with its source:
 
 ```
 manifest.yml            # Forge modules: jira:issuePanel, jira:projectPage,
-                        #   rovo:mcp, action, function; scopes; runtime
+                        #   rovo:mcp, rovo:agent, action, function; scopes; runtime
 package.json            # @forge/api, @forge/react, @forge/resolver
+src/agent/prompt.md     # shipped Rovo agent prompt (rovo:agent resource)
 src/engine/             # detector engine (pure TS, zero deps)
   finding.ts            # Finding model, IDs (CS-<CODE>-<nnn>), ordering
   solidity.ts           # comment/string stripping, function + state-var
@@ -127,11 +129,17 @@ node dist/scripts/demo-audit.js   # demo audit of DemoVault (after npm test)
       demo site was provisioned 9 Dec 2026 (user-approved):
       https://one-atlas-kuiw.atlassian.net (active, expires
       2027-03-09), app installed (7b1315c7-69ff-4871-ac8b-aa73d49ba483,
-      Up-to-date)**. Tools appearing in Rovo Chat: pending browser
-      verification on the demo site (agent selector → Browse Agents
-      → Enable). MCP gateway answers 401 to unauthenticated calls
-      as expected, but that is generic and does not prove the tools
-      are callable. See `docs/SETUP.md` §5.
+      Up-to-date)**. **All three tools VERIFIED in Rovo Chat on the
+      demo site 9 Dec 21:06 WIB** (expected 3 findings; the shipped
+      agent was hand-built in Rovo Studio for that check). **`rovo:agent`
+      module shipped in v2.4.0 (9 Dec 2026): "ContractSage Auditor"
+      now ships with the app** (prompt `src/agent/prompt.md`, all
+      three actions attached) — judges get the agent on install, no
+      hand-built agent needed. Browser verification of the shipped
+      agent pending (see `docs/SETUP.md` §5). MCP gateway answers
+      401 to unauthenticated calls as expected, but that is generic
+      and does not prove the tools are callable. See `docs/SETUP.md`
+      §5.
 - [x] **Fase 4 — Polish + submission pack:** public repo
       https://github.com/kriptmwan/contractsage (MIT, topics set),
       demo video script (`docs/demo-video-script.md`, <5 min).

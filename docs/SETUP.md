@@ -122,16 +122,36 @@ site (see §5). Project "ContractSage Test" (KAN) + issue KAN-1
   browser debugging is the next step, not another blind redeploy.
 
 **Still pending — needs a browser (cannot be done from the VM):**
-1. Open a Jira issue on contractsage-dev.atlassian.net and confirm
+1. ~~Open a Jira issue on contractsage-dev.atlassian.net and confirm
    the ContractSage panel renders, Audit runs on DemoVault, and
-   "Create Jira issue" creates an issue with the finding evidence.
-2. Open Rovo Chat on the **demo site**
+   "Create Jira issue" creates an issue with the finding evidence.~~
+   **VERIFIED 9 Dec 21:06 WIB (v2.3.0):** panel renders fully on
+   KAN-1, Load DemoVault → Audit returns exactly 3 findings
+   (2 High + 1 Medium), Details → Create Jira issue created
+   **KAN-2** ("[CS-REENT-001] Reentrancy…" — DemoVault.sol:21,
+   labels contractsage + reentrancy, reporter Kript31 mwan, To Do).
+   Small note: panel line numbers (:21, :31) differ 1–2 lines from
+   the Rovo audit (:20, :33) — IDs and severities identical; cause
+   found (see §5 "Line numbers"): the Rovo audit's source passed
+   through the LLM agent, which re-emitted it with small whitespace
+   differences; the engine is deterministic on identical input.
+   The shipped agent's prompt now forbids reformatting (see §5).
+2. ~~Open Rovo Chat on the **demo site**
    https://one-atlas-kuiw.atlassian.net (NOT the bundle site —
    Rovo is proven absent there) and confirm the three
    `rovo:mcp` tools (`audit_contract`, `list_findings`,
    `explain_finding`) appear and run: agent selector →
    Browse Agents → find the agent → Enable, then ask it to
-   audit the DemoVault contract.
+   audit the DemoVault contract.~~
+   **VERIFIED 9 Dec 21:06 WIB (v2.2.0):** all three tools responded
+   in Rovo Chat on the demo site and returned the expected audit
+   (3 findings, 2 High + 1 Medium; list-findings returned the
+   stored audit; explain-finding explained CS-REENT-001 with the
+   fix). This required two manual steps — enable "Expose tools to
+   MCP-compatible apps" in Administration and hand-build the
+   "ContractSage Auditor" agent in Rovo Studio — because the
+   manifest shipped tools only. **Fixed by the `rovo:agent` module
+   (v2.4.0, see §5): the agent now ships with the app.**
 3. **Installation link for judges:** generate it in the developer
    console (production environment recommended — the current
    install is the *development* env on the test site; judges need
@@ -181,6 +201,49 @@ Up-to-date). The bundle-site install on
 contractsage-dev.atlassian.net (0239bf86…) was NOT changed. No
 payment or card was requested at any point.
 
+**`rovo:agent` module shipped (v2.4.0, 9 Dec 2026, user-approved):**
+the manifest now defines the agent "ContractSage Auditor"
+(`contractsage-auditor`, prompt in `src/agent/prompt.md` as a
+resource, all three actions attached), so the agent ships WITH the
+app and should appear in Rovo Chat's agent list right after
+install — no hand-built agent in Rovo Studio needed. Deployed to
+the development environment; both installs Up-to-date (bundle site
+0239bf86… + demo site 7b1315c7…). The `app.rovo` lint warning is
+unchanged (same single warning as before; metadata only becomes
+mandatory 5 Jan 2027 and CLI 16.1.0 rejects adding it now).
+
+**"Expose tools" toggle — what it does and does not gate:** the
+toggle ("Expose tools to MCP-compatible apps", Administration →
+Connected apps) gates the *remote MCP gateway*
+(`mcp.atlassian.com`) for third-party MCP clients — see
+`docs/MCP-TESTING.md` Test 2. It is NOT what makes a first-party
+Rovo agent appear: the `rovo:agent` module's `actions` reference
+the `action` modules directly, and the agent is defined in the
+manifest, so per the official Rovo Agent docs it ships with the
+app. Whether the shipped agent appears in Rovo Chat without that
+toggle is expected per the docs and is **to be confirmed by browser
+verification on the demo site** (Rovo Chat → agent selector → the
+"ContractSage Auditor" agent should be listed without creating
+anything in Rovo Studio).
+
+**Line numbers — panel vs Rovo (cause found, no engine fix
+needed):** the panel audit reported DemoVault lines :21 / :26 /
+:31 and the Rovo audit :20 / :26 / :33. The frontend's embedded
+DemoVault (`src/frontend/index.jsx` `DEMO_CONTRACT`) is
+byte-identical to `tests/fixtures/DemoVault.sol` (1,041 chars
+each, fixture unchanged since the first commit), and the engine's
+`lineOf` is deterministic (1-based from offsets) — so the panel
+numbers are the canonical ones for the exact fixture, and the
+Rovo audit ran on slightly different source text. The only
+mechanism in that path is the LLM agent re-emitting the pasted
+source when invoking `audit-contract` (the observed shifts fit:
+SPDX line dropped + blank lines moved — −1 at reentrancy, 0 at
+rescue, +2 at the unchecked call). The shipped agent's prompt now
+forbids reformatting ("pass source EXACTLY as given") and prefers
+`repoUrl` when a repo URL is given (the tool fetches the exact
+files). Judges reproducing numbers should use the panel's Load
+DemoVault or a repo URL.
+
 **Routes NOT recommended / blocked:**
 - Paid-plan trial (Standard 14 days / Premium 30 days): the org admin
   must use a **verified business domain** — Atlassian states Rovo
@@ -228,9 +291,17 @@ installation (Apps → Sites → your site → Connected apps) — see
 - [x] Fase 3: `rovo:mcp` tools — code + manifest done, deployed.
       Demo site provisioned + app installed 9 Dec 2026
       (https://one-atlas-kuiw.atlassian.net, install
-      7b1315c7-69ff-4871-ac8b-aa73d49ba483, Up-to-date). Rovo
-      visibility: pending browser verification on the demo site
-      (Rovo Chat → Browse Agents → Enable).
+      7b1315c7-69ff-4871-ac8b-aa73d49ba483, Up-to-date). **All three
+      tools VERIFIED in Rovo Chat on the demo site 9 Dec 21:06 WIB**
+      (expected 3 findings; list-findings returned the stored
+      audit; explain-finding explained CS-REENT-001 with the fix).
+      **`rovo:agent` module shipped in v2.4.0 (9 Dec 2026):**
+      "ContractSage Auditor" ships with the app (prompt
+      `src/agent/prompt.md`, all three actions attached) — no
+      hand-built agent needed. Browser verification of the shipped
+      agent pending: Rovo Chat on the demo site → agent selector →
+      "ContractSage Auditor" should be listed, then audit DemoVault
+      with all three tools.
 - [x] Fase 4: README updated, public repo
       https://github.com/kriptmwan/contractsage (MIT), video script
       written. Remaining: installation link for judges (developer
