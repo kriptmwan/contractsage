@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/bridge": "^5.17.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.6.0",
+    "react": "^18.3.1"
+  },
+  "description": "ContractSage for Jira \u2014 agentic Solidity audit assistant as a Forge app (Codegeist 2026)",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "main": "src/resolvers/index.ts",
+  "name": "contractsage",
+  "private": true,
+  "scripts": {
+    "lint": "forge lint",
+    "test": "rm -rf dist && tsc -p tsconfig.json && cp -r tests/fixtures dist/tests/fixtures && node scripts/fix-imports.mjs dist && node --test dist/tests/*.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

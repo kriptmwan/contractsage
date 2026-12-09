@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+.forge/
+*.log
+.DS_Store
+# Safety net: tsc must emit to dist/ (see tsconfig outDir). If anyone
+# ever runs a bare `tsc` without it, emitted .js stays out of git.
+src/**/*.js
+tests/**/*.js
+scripts/**/*.js

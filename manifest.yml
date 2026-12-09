@@ -1,0 +1,130 @@
+# ContractSage for Jira — Forge app manifest
+# Category: Apps for Software Teams (Codegeist 2026)
+# Bonus target: Best app with Atlassian MCP (rovo:mcp)
+#
+# Handler format (verified against Forge CLI 16.1.0 + official docs):
+# `handler` is `<path>.<export>` where <path> is relative to src/
+# WITHOUT the src/ prefix and WITHOUT the file extension.
+# The Phase 0 draft had `handler: resolvers.index`, which resolves to
+# a nonexistent src/resolvers.ts exporting `index` — the correct value
+# for src/resolvers/index.ts exporting `handler` is
+# `resolvers/index.handler`.
+#
+# MCP actions are PLAIN functions, not Resolver definitions: the Rovo
+# MCP runtime invokes the action's function module with the action
+# inputs as the payload directly (see the official "Read Jira issues
+# with a Rovo MCP tool" tutorial). A Resolver dispatcher
+# (resolver.getDefinitions()) expects the UI Kit bridge shape
+# {call: {functionKey, payload}} and would fail as an MCP handler.
+# So the UI panel uses one `resolver` function module (the dispatcher),
+# while each MCP action gets its own function module whose handler is
+# a plain exported function in src/resolvers/mcp.ts.
+#
+# app.id is a PLACEHOLDER. `forge register` (after `forge login` with
+# the user's Atlassian account + API token) assigns the real app id.
+# Replace the placeholder after registering — see docs/SETUP.md.
+
+modules:
+  jira:issuePanel:
+    - key: contractsage-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ContractSage Audit
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: contractsage-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ContractSage
+  rovo:mcp:
+    - key: contractsage-mcp
+      name: "ContractSage MCP"
+      tools:
+        - audit-contract
+        - list-findings
+        - explain-finding
+  action:
+    - key: audit-contract
+      name: Audit a Solidity contract
+      function: audit-contract-fn
+      actionVerb: GET
+      description: >
+        Audit Solidity source code with ContractSage's deterministic detectors
+        and return the findings with severity, file and line. Give either the
+        source code or a public GitHub repo URL.
+      inputs:
+        source:
+          title: Solidity source code
+          type: string
+          required: false
+          description: The Solidity source code to audit (one .sol file).
+        filename:
+          title: File name
+          type: string
+          required: false
+          description: File name shown in findings (default Contract.sol).
+        repoUrl:
+          title: GitHub repository URL
+          type: string
+          required: false
+          description: >
+            Public GitHub repo URL, e.g. https://github.com/owner/repo — audits
+            up to 20 .sol files. Use this OR source, not both.
+    - key: list-findings
+      name: List audit findings
+      function: list-findings-fn
+      actionVerb: GET
+      description: >
+        List the findings of the most recent ContractSage audit run on this
+        site, optionally filtered by minimum severity.
+      inputs:
+        minSeverity:
+          title: Minimum severity
+          type: string
+          required: false
+          description: "Critical, High, Medium or Low (default Low)."
+    - key: explain-finding
+      name: Explain an audit finding
+      function: explain-finding-fn
+      actionVerb: GET
+      description: >
+        Explain one ContractSage finding in plain language: what the issue is,
+        why it matters, and how to fix it.
+      inputs:
+        findingId:
+          title: Finding ID
+          type: string
+          required: true
+          description: "The finding ID, e.g. CS-REENT-001."
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: audit-contract-fn
+      handler: resolvers/mcp.auditContract
+    - key: list-findings-fn
+      handler: resolvers/mcp.listFindings
+    - key: explain-finding-fn
+      handler: resolvers/mcp.explainFinding
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: https://api.github.com
+        - address: https://raw.githubusercontent.com
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2f70e611-74b8-487d-ac5b-b115eeac44a9
