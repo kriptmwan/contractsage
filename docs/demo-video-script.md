@@ -42,13 +42,16 @@ mockups, no slides of code.
   results, no separate backend, no API key."
 
 ### 2:40–3:20 — "The detector never hallucinates"
-- **On screen:** the Markdown/JSON report: SHA-256 of the scanned
-  source, per-finding detector + confidence + source label.
-  Briefly show the clean vault scoring 0 findings.
+- **On screen:** paste the clean vault
+  (`tests/fixtures/DemoVaultClean.sol` — same vault with all three
+  findings fixed) into the panel textarea, click **Audit** — 0
+  findings. (The panel has no report/export view and no clean-vault
+  loader button, so paste the file contents; verified 10 Dec 2026:
+  the panel shows no Markdown/JSON report or SHA-256 — do not
+  narrate those as on-screen.)
 - **Say:** "The rule behind everything: the detector never
-  hallucinates. Findings come from code analysis only, each one
-  pinned to the exact source it was scanned from. A clean contract
-  scores zero — no false alarms to chase."
+  hallucinates. Findings come from code analysis only. And a clean
+  contract scores zero — no false alarms to chase."
 
 ### 3:20–3:30 — Close
 - **On screen:** repo + installation link on screen.
